@@ -1,0 +1,11 @@
+defaults: default.yaml
+data:
+  dataset: "math500"
+  split: "test"
+  max_problems: 500
+generation:
+  max_new_tokens: 512
+  temperature: 0.7
+inference:
+  sc_k: 10
+  bon_k: 8

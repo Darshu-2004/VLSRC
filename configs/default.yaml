@@ -1,0 +1,48 @@
+# Default VLRSC-Sprint config. Override per-experiment.
+
+model:
+  name: "Qwen/Qwen2.5-1.5B-Instruct"
+  dtype: "bfloat16"
+  device: "auto"
+
+verifier:
+  arch: "residual_mlp"        # {linear, mlp, residual_mlp}
+  hidden_dim: 256
+  dropout: 0.15
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_size: 256
+  epochs: 20
+  # If a checkpoint path is given, training is skipped and it is loaded.
+  pretrained: "../vlrsc_lite/outputs/checkpoints_math_full/verifier_best.pt"
+
+latent_loop:
+  grad_steps: 3               # K gradient updates on the continuous thought
+  alpha: 0.10                 # step size for verifier gradient
+  noise_std: 0.01             # Gaussian noise injected each step
+  num_thoughts: 1             # number of continuous-thought positions injected
+  project_grad: true          # L2-normalize the gradient to avoid explosion
+
+generation:
+  max_new_tokens: 512
+  temperature: 0.7
+  top_p: 0.95
+  do_sample: true
+  stop_on_answer: true
+
+inference:
+  methods: ["cot", "sc", "vlrsc_bon", "vlrsc_grad", "vlrsc_full"]
+  sc_k: 10                    # samples for self-consistency
+  bon_k: 8                    # samples for best-of-N
+  seed: 0
+
+data:
+  dataset: "gsm8k"
+  split: "test"
+  max_problems: 200
+  n_fewshot: 0
+
+eval:
+  recovery_metric: true
+  compute_match: true
+  save_dir: "outputs"
